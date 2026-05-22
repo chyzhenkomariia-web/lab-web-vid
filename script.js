@@ -245,112 +245,6 @@
         renderCart();
         $('cart-dropdown').classList.remove('open');
     });
-    function changeQty(id, delta) {
-    const item = cart.find(x => x.id === id);
-    if (item) {
-        item.count += delta;
-        if (item.count <= 0) {
-            cart = cart.filter(x => x.id !== id);
-        }
-        renderCart();
-    }
-}
-
-function renderCart() {
-    const container = $('cd-items');
-    const countLabel = $('cart-count');
-    const totalLabel = $('cd-total-amount');
-    
-    container.innerHTML = '';
-    let total = 0;
-    let itemsCount = 0;
-
-    if (cart.length === 0) {
-        container.innerHTML = '<div class="cart-empty">Кошик порожній</div>';
-    } else {
-        cart.forEach(item => {
-            total += item.price * item.count;
-            itemsCount += item.count;
-            
-            const div = document.createElement('div');
-            div.className = 'cart-item';
-            div.innerHTML = `
-                <div class="ci-info">
-                    <div class="cart-item-name">${item.name}</div>
-                    <div class="cart-item-price">${item.price} ₴</div>
-                </div>
-                <div class="ci-qty-controls">
-                    <button onclick="changeQty(${item.id}, -1)">-</button>
-                    <span>${item.count}</span>
-                    <button onclick="changeQty(${item.id}, 1)">+</button>
-                </div>
-                <button class="cart-item-remove" onclick="removeFromCart(${item.id})">✕</button>
-            `;
-            container.appendChild(div);
-        });
-    }
-
-    totalLabel.textContent = total;
-    countLabel.textContent = itemsCount;
-    countLabel.classList.toggle('visible', itemsCount > 0);
-}
-function initCharts() {
-    const canvas = document.getElementById('mainChart');
-    if (!canvas) return;
-
-    const ctx = canvas.getContext('2d');
-    const buttons = document.querySelectorAll('.stats-controls button');
-
-    const categories = [...new Set(DATA.services.map(s => s.category))];
-    const dataCounts = categories.map(cat => DATA.services.filter(s => s.category === cat).length);
-
-    const chartData = {
-        labels: categories,
-        datasets: [{
-            label: 'Послуги',
-            data: dataCounts,
-            backgroundColor: [
-                'rgba(245, 230, 66, 0.7)',
-                'rgba(0, 245, 212, 0.7)',
-                'rgba(255, 32, 32, 0.7)',
-                'rgba(57, 255, 20, 0.7)'
-            ],
-            borderColor: '#f5e642',
-            borderWidth: 1
-        }]
-    };
-
-    function render(type) {
-        if (window.myChart instanceof Chart) {
-            window.myChart.destroy();
-        }
-
-        window.myChart = new Chart(ctx, {
-            type: type,
-            data: chartData,
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: true,
-                        labels: { color: '#ffffff' }
-                    }
-                }
-            }
-        });
-    }
-
-    buttons.forEach(btn => {
-        btn.onclick = function() {
-            buttons.forEach(b => b.classList.remove('active'));
-            this.classList.add('active');
-            render(this.getAttribute('data-type'));
-        };
-    });
-
-    render('pie');
-}
 
     function initCarousel() {
         const track = $('carousel-track');
@@ -676,57 +570,6 @@ function initCharts() {
     $('video-modal').addEventListener('click', e => {
         if (e.target === $('video-modal')) closeVideo();
     });
-    var myChartInstance = null; 
-
-function initCharts() {
-    const canvas = document.getElementById('mainChart');
-    if (!canvas) {
-        console.error("Помилка: Canvas не знайдено!");
-        return;
-    }
-
-    const ctx = canvas.getContext('2d');
-    
-    function draw(type) {
-        if (myChartInstance) {
-            myChartInstance.destroy();
-        }
-
-        myChartInstance = new Chart(ctx, {
-            type: type,
-            data: {
-                labels: ['Монтаж', 'Корекція', 'Зйомка', 'Анімація'],
-                datasets: [{
-                    label: 'Статистика',
-                    data: [10, 25, 15, 5],
-                    backgroundColor: ['#f5e642', '#00f5d4', '#ff2020', '#39ff14'],
-                    borderColor: '#111',
-                    borderWidth: 2
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false
-            }
-        });
-    }
-
-    const btns = document.querySelectorAll('.stats-controls button');
-    btns.forEach(btn => {
-        btn.onclick = function() {
-            btns.forEach(b => b.classList.remove('active'));
-            this.classList.add('active');
-            draw(this.getAttribute('data-type'));
-        };
-    });
-
-    draw('pie'); 
-}
-
-
-window.onload = function() {
-    initCharts();
-};
 
     let adIv = null;
     function showAd() {
@@ -792,9 +635,5 @@ window.onload = function() {
             setTimeout(() => $('subscription-toast').classList.add('visible'), 6000);
         }
         }, 20000);
-        document.addEventListener('DOMContentLoaded', () => {
-    initCharts();
-    
-});
     }
     });
